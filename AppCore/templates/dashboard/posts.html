@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Posts{% endblock %}{% block page_title %}Posts{% endblock %}
+{% block page_sub %}Posts, banners and announcements{% endblock %}
+{% block content %}
+<div class="ac-toolbar">
+  <div class="ac-search"><i class="bi bi-search"></i><input class="form-control" placeholder="Search posts" data-filter="#postTbl tbody tr"></div>
+  <select class="form-select ac-select" data-filter="#postTbl tbody tr"><option value="">All types</option><option>Post</option><option>Banner</option><option>Announcement</option></select>
+  <select class="form-select ac-select" data-filter="#postTbl tbody tr"><option value="">All status</option><option>Published</option><option>Draft</option></select>
+  <button class="btn btn-ac ms-auto" data-bs-toggle="modal" data-bs-target="#postModal" data-modal-title="New post"><i class="bi bi-plus-lg"></i> New post</button>
+</div>
+<div class="ac-card p-0"><div class="table-responsive"><table class="table ac-table table-hover mb-0" id="postTbl">
+  <thead><tr><th class="ps-4">Title</th><th>Category</th><th>Type</th><th>Status</th><th>Author</th><th>Date</th><th class="text-end pe-4">Actions</th></tr></thead>
+  <tbody>{% for p in page_obj %}
+    <tr><td class="ps-4"><div class="fw-semibold">{{ p.title }}</div><div class="small text-muted">{{ p.body|truncatechars:60 }}</div></td><td>{{ p.category|default:"-" }}</td>
+    <td><span class="ac-badge info">{{ p.get_post_type_display }}</span></td>
+    <td><span class="ac-badge {% if p.is_published %}ok{% else %}warn{% endif %}">{% if p.is_published %}Published{% else %}Draft{% endif %}</span></td>
+    <td>{{ p.author|default:"-" }}</td><td class="text-muted">{{ p.created_at|date:"d M Y" }}</td>
+    <td class="text-end pe-4 ac-actions text-nowrap">
+      <button type="button" class="btn btn-sm" title="Edit" data-bs-toggle="modal" data-bs-target="#postModal" data-modal-title="Edit post" data-action="{% url 'post_update' p.pk %}" data-title="{{ p.title }}" data-body="{{ p.body }}" data-post_type="{{ p.post_type }}" data-category="{{ p.category_id|default_if_none:'' }}" data-application="{{ p.application_id }}" data-is_published="{{ p.is_published|yesno:'1,0' }}"><i class="bi bi-pencil"></i></button>
+      <form method="post" action="{% url 'post_toggle' p.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm" title="Publish / unpublish"><i class="bi bi-send"></i></button></form>
+      <button type="button" class="btn btn-sm text-danger" title="Delete" data-delete="{{ p.title }}" data-delete-url="{% url 'post_delete' p.pk %}"><i class="bi bi-trash3"></i></button></td></tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-5">No posts yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include 'partials/pagination.html' %}
+
+<div class="modal fade" id="postModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><form method="post" action="{% url 'post_create' %}" enctype="multipart/form-data" class="modal-content ac-modal">{% csrf_token %}
+  <div class="modal-header"><h5 class="modal-title">New post</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body row g-3">
+    <div class="col-12"><label class="form-label">Title</label><input name="title" class="form-control" required></div>
+    <div class="col-md-4"><label class="form-label">Type</label><select name="post_type" class="form-select"><option value="post">Post</option><option value="banner">Banner</option><option value="announcement">Announcement</option></select></div>
+    <div class="col-md-4"><label class="form-label">Application</label><select name="application" class="form-select" required>{% for a in apps %}<option value="{{ a.pk }}">{{ a.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-4"><label class="form-label">Category</label><select name="category" class="form-select"><option value="">None</option>{% for c in cats %}<option value="{{ c.pk }}">{{ c.name }} ({{ c.application }})</option>{% endfor %}</select></div>
+    <div class="col-12"><label class="form-label">Content</label><textarea name="body" rows="5" class="form-control"></textarea></div>
+    <div class="col-md-8"><label class="form-label">Image</label><input type="file" name="image" class="form-control" accept="image/*"></div>
+    <div class="col-md-4 d-flex align-items-end"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_published"><label class="form-check-label">Publish now</label></div></div>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-ac">Save post</button></div>
+</form></div></div>
+{% endblock %}

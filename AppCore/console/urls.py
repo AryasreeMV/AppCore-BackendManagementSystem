@@ -1,0 +1,30 @@
+from django.urls import path
+from . import views as v
+
+urlpatterns = [
+    path('', v.dashboard, name='dashboard'),
+    path('applications/', v.applications, name='applications'),
+    path('applications/new/', v.application_create, name='application_create'),
+    path('applications/<int:pk>/edit/', v.application_update, name='application_update'),
+    path('applications/<int:pk>/delete/', v.application_delete, name='application_delete'),
+    path('applications/<int:pk>/regenerate-key/', v.application_regen, name='application_regen'),
+    path('users/', v.users, name='users'),
+    path('users/new/', v.user_create, name='user_create'),
+    path('users/<int:pk>/edit/', v.user_update, name='user_update'),
+    path('users/<int:pk>/delete/', v.user_delete, name='user_delete'),
+    path('users/<int:pk>/toggle/', v.user_toggle, name='user_toggle'),
+    path('categories/', v.categories, name='categories'),
+    path('categories/new/', v.category_create, name='category_create'),
+    path('categories/<int:pk>/edit/', v.category_update, name='category_update'),
+    path('categories/<int:pk>/delete/', v.category_delete, name='category_delete'),
+    path('posts/', v.posts, name='posts'),
+    path('posts/new/', v.post_create, name='post_create'),
+    path('posts/<int:pk>/edit/', v.post_update, name='post_update'),
+    path('posts/<int:pk>/delete/', v.post_delete, name='post_delete'),
+    path('posts/<int:pk>/toggle/', v.post_toggle, name='post_toggle'),
+    path('notifications/', v.notifications, name='notifications'),
+    path('notifications/send/', v.notification_send, name='notification_send'),
+    path('activity-logs/', v.activity_logs, name='activity_logs'),
+    path('api-monitoring/', v.api_monitoring, name='api_monitoring'),
+    path('settings/', v.settings_page, name='settings'),
+]

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Settings{% endblock %}{% block page_title %}Settings{% endblock %}
+{% block page_sub %}Platform configuration{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-3"><div class="ac-card p-2"><div class="nav flex-column nav-pills ac-pills" role="tablist">
+    <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tGeneral"><i class="bi bi-sliders me-2"></i>General</button>
+    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tSecurity"><i class="bi bi-shield-lock me-2"></i>Security</button>
+    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tApi"><i class="bi bi-hdd-network me-2"></i>API</button>
+    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tNotif"><i class="bi bi-bell me-2"></i>Notifications</button>
+  </div></div></div>
+  <div class="col-lg-9"><div class="tab-content">
+    <form class="tab-pane fade show active ac-card" id="tGeneral" data-demo>
+      <div class="ac-card-head"><h6>General</h6></div><div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Platform name</label><input class="form-control" value="AppCore"></div>
+      <div class="col-md-6"><label class="form-label">Support email</label><input type="email" class="form-control" value="support@appcore.dev"></div>
+      <div class="col-md-6"><label class="form-label">Timezone</label><select class="form-select"><option>Asia/Kolkata (IST)</option><option>UTC</option></select></div>
+      <div class="col-md-6"><label class="form-label">Default role for new users</label><select class="form-select"><option>User</option><option>Content Manager</option></select></div>
+      <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked><label class="form-check-label">Allow new user registration</label></div></div></div>
+      <div class="mt-4"><button class="btn btn-ac">Save changes</button></div></form>
+    <form class="tab-pane fade ac-card" id="tSecurity" data-demo>
+      <div class="ac-card-head"><h6>Security</h6></div><div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Access token lifetime (minutes)</label><input type="number" class="form-control" value="30"></div>
+      <div class="col-md-6"><label class="form-label">Refresh token lifetime (days)</label><input type="number" class="form-control" value="7"></div>
+      <div class="col-md-6"><label class="form-label">Minimum password length</label><input type="number" class="form-control" value="8"></div>
+      <div class="col-12"><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" checked><label class="form-check-label">Require email verification</label></div>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox"><label class="form-check-label">Lock account after 5 failed logins</label></div></div></div>
+      <div class="mt-4"><button class="btn btn-ac">Save changes</button></div></form>
+    <form class="tab-pane fade ac-card" id="tApi" data-demo>
+      <div class="ac-card-head"><h6>API</h6></div><div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Rate limit (requests / minute)</label><input type="number" class="form-control" value="120"></div>
+      <div class="col-md-6"><label class="form-label">Log retention (days)</label><input type="number" class="form-control" value="90"></div>
+      <div class="col-12"><label class="form-label">Allowed origins (CORS)</label><textarea class="form-control" rows="3">https://app.example.com</textarea></div>
+      <div class="col-12"><a href="/api/docs/" class="btn btn-light"><i class="bi bi-book me-1"></i>Open Swagger docs</a></div></div>
+      <div class="mt-4"><button class="btn btn-ac">Save changes</button></div></form>
+    <form class="tab-pane fade ac-card" id="tNotif" data-demo>
+      <div class="ac-card-head"><h6>Notifications</h6></div>
+      <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" checked><label class="form-check-label">Enable in-app notifications</label></div>
+      <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox"><label class="form-check-label">Send email copy of notifications</label></div>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox"><label class="form-check-label">Enable push notifications (FCM)</label></div>
+      <div class="mt-4"><button class="btn btn-ac">Save changes</button></div></form>
+  </div></div>
+</div>
+{% endblock %}

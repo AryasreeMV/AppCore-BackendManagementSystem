@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}{% block page_title %}Notifications{% endblock %}
+{% block page_sub %}Send messages to app users and review history{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-xl-5"><form method="post" action="{% url 'notification_send' %}" class="ac-card">{% csrf_token %}
+    <div class="ac-card-head"><h6><i class="bi bi-send me-2"></i>Compose notification</h6></div>
+    <div class="mb-3"><label class="form-label">Application</label><select name="application" class="form-select" required>{% for a in apps %}<option value="{{ a.pk }}">{{ a.name }}</option>{% endfor %}</select></div>
+    <div class="mb-3"><label class="form-label">Send to</label>
+      <div class="ac-seg"><input type="radio" class="btn-check" name="target" value="all" id="t1" checked><label for="t1">All users</label>
+      <input type="radio" class="btn-check" name="target" value="single" id="t2"><label for="t2">Single user</label></div>
+      <input class="form-control mt-2" id="targetUser" name="recipient" placeholder="User email or username" hidden></div>
+    <div class="mb-3"><label class="form-label">Title</label><input name="title" class="form-control" maxlength="100" required></div>
+    <div class="mb-3"><label class="form-label">Message</label><textarea name="message" class="form-control" rows="4" required></textarea></div>
+    <button class="btn btn-ac w-100"><i class="bi bi-send"></i> Send notification</button>
+  </form></div>
+  <div class="col-xl-7"><div class="ac-card">
+    <div class="ac-card-head"><h6>Notification history</h6>
+      <div class="ac-search"><i class="bi bi-search"></i><input class="form-control form-control-sm" placeholder="Search" data-filter="#notifTbl tbody tr"></div></div>
+    <div class="table-responsive"><table class="table ac-table" id="notifTbl">
+      <thead><tr><th>Title</th><th>Sent</th><th>Recipients</th><th style="min-width:120px">Read rate</th></tr></thead>
+      <tbody>{% for n in history %}
+        <tr><td><div class="fw-semibold">{{ n.title }}</div><div class="small text-muted">{{ n.app }}</div></td><td class="text-muted">{{ n.sent }}</td><td>{{ n.delivered }}</td>
+        <td><div class="progress ac-progress"><div class="progress-bar" style="width:{{ n.read }}%"></div></div><div class="small text-muted mt-1">{{ n.read }}% read</div></td></tr>
+      {% empty %}<tr><td colspan="4" class="text-center text-muted py-5">No notifications sent yet.</td></tr>{% endfor %}</tbody></table></div>
+  </div></div>
+</div>
+{% endblock %}
+{% block extra_js %}<script>
+document.querySelectorAll('input[name=target]').forEach(r=>r.addEventListener('change',()=>document.getElementById('targetUser').hidden=document.getElementById('t1').checked));
+</script>{% endblock %}

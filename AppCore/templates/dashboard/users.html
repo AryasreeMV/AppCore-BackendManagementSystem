@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Users{% endblock %}{% block page_title %}Users{% endblock %}
+{% block page_sub %}Manage accounts, roles and status{% endblock %}
+{% block content %}
+<div class="ac-toolbar">
+  <div class="ac-search"><i class="bi bi-search"></i><input class="form-control" placeholder="Search name or email" data-filter="#usersTbl tbody tr"></div>
+  <select class="form-select ac-select" data-filter="#usersTbl tbody tr"><option value="">All roles</option><option>Admin</option><option>Content Manager</option><option>User</option></select>
+  <select class="form-select ac-select" data-filter="#usersTbl tbody tr"><option value="">All status</option><option>Active</option><option>Suspended</option></select>
+  <button class="btn btn-ac ms-auto" data-bs-toggle="modal" data-bs-target="#userModal" data-modal-title="Add user"><i class="bi bi-person-plus"></i> Add user</button>
+</div>
+<div class="ac-card p-0"><div class="table-responsive"><table class="table ac-table table-hover mb-0" id="usersTbl">
+  <thead><tr><th class="ps-4">User</th><th>Role</th><th>Application</th><th>Status</th><th>Joined</th><th class="text-end pe-4">Actions</th></tr></thead>
+  <tbody>{% for u in page_obj %}
+    <tr><td class="ps-4"><div class="d-flex align-items-center gap-3"><div class="ac-avatar">{{ u.username|slice:":1"|upper }}</div><div><div class="fw-semibold">{{ u.get_full_name|default:u.username }}</div><div class="small text-muted">{{ u.email }}</div></div></div></td>
+    <td><span class="ac-badge {% if u.role == 'admin' %}err{% elif u.role == 'content_manager' %}info{% else %}ok{% endif %}">{{ u.get_role_display }}</span></td>
+    <td>{{ u.application|default:"-" }}</td>
+    <td><span class="ac-badge {% if u.status == 'active' %}ok{% else %}warn{% endif %}">{{ u.get_status_display }}</span></td>
+    <td class="text-muted">{{ u.date_joined|date:"d M Y" }}</td>
+    <td class="text-end pe-4 ac-actions text-nowrap">
+      <button type="button" class="btn btn-sm" title="Edit" data-bs-toggle="modal" data-bs-target="#userModal" data-modal-title="Edit user" data-action="{% url 'user_update' u.pk %}" data-username="{{ u.username }}" data-email="{{ u.email }}" data-role="{{ u.role }}" data-status="{{ u.status }}" data-application="{{ u.application_id|default_if_none:'' }}"><i class="bi bi-pencil"></i></button>
+      <form method="post" action="{% url 'user_toggle' u.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm" title="Suspend / activate"><i class="bi bi-slash-circle"></i></button></form>
+      <button type="button" class="btn btn-sm text-danger" title="Delete" data-delete="{{ u.username }}" data-delete-url="{% url 'user_delete' u.pk %}"><i class="bi bi-trash3"></i></button></td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-5">No users yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include 'partials/pagination.html' %}
+
+<div class="modal fade" id="userModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><form method="post" action="{% url 'user_create' %}" class="modal-content ac-modal">{% csrf_token %}
+  <div class="modal-header"><h5 class="modal-title">Add user</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body row g-3">
+    <div class="col-sm-6"><label class="form-label">Username</label><input name="username" class="form-control" required></div>
+    <div class="col-sm-6"><label class="form-label">Email</label><input name="email" type="email" class="form-control" required></div>
+    <div class="col-12"><label class="form-label">Password</label><input name="password" type="password" class="form-control" autocomplete="new-password"><div class="form-text">Required for new users. Leave blank when editing to keep the current password.</div></div>
+    <div class="col-sm-4"><label class="form-label">Role</label><select name="role" class="form-select"><option value="user">User</option><option value="content_manager">Content Manager</option><option value="admin">Admin</option></select></div>
+    <div class="col-sm-4"><label class="form-label">Status</label><select name="status" class="form-select"><option value="active">Active</option><option value="suspended">Suspended</option></select></div>
+    <div class="col-sm-4"><label class="form-label">Application</label><select name="application" class="form-select"><option value="">None</option>{% for a in apps %}<option value="{{ a.pk }}">{{ a.name }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-ac">Save user</button></div>
+</form></div></div>
+{% endblock %}

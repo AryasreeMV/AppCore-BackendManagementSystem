@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Activity Logs{% endblock %}{% block page_title %}Activity Logs{% endblock %}
+{% block page_sub %}Who did what, and when{% endblock %}
+{% block content %}
+<div class="ac-toolbar">
+  <div class="ac-search"><i class="bi bi-search"></i><input class="form-control" placeholder="Search user or details" data-filter="#logTbl tbody tr"></div>
+  <select class="form-select ac-select" data-filter="#logTbl tbody tr"><option value="">All actions</option><option>Login</option><option>Logout</option><option>Register</option><option>Profile update</option><option>Content view</option></select>
+  <select class="form-select ac-select" data-filter="#logTbl tbody tr"><option value="">All applications</option>{% for a in apps %}<option>{{ a.name }}</option>{% endfor %}</select>
+  <input type="date" class="form-control ac-select">
+  
+</div>
+<div class="ac-card p-0"><div class="table-responsive"><table class="table ac-table table-hover mb-0" id="logTbl">
+  <thead><tr><th class="ps-4">Time</th><th>User</th><th>Action</th><th>Application</th><th>IP address</th><th>Details</th></tr></thead>
+  <tbody>{% for l in page_obj %}
+    <tr><td class="ps-4 text-muted text-nowrap">{{ l.created_at|date:"d M, H:i" }}</td><td class="fw-semibold">{{ l.user.email|default:"Anonymous" }}</td>
+    <td><span class="ac-badge {% if l.action == 'login' %}ok{% elif l.action == 'logout' %}warn{% else %}info{% endif %}">{{ l.get_action_display }}</span></td>
+    <td>{{ l.application|default:"-" }}</td><td><code>{{ l.ip_address|default:"-" }}</code></td><td class="text-muted">{{ l.detail }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-5">No activity recorded yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include 'partials/pagination.html' %}
+{% endblock %}

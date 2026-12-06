@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}API Monitoring{% endblock %}{% block page_title %}API Monitoring{% endblock %}
+{% block page_sub %}Request volume, errors and response times{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  {% for k in stats %}<div class="col-sm-6 col-xl-3"><div class="ac-card"><div class="ac-kpi">
+    <div class="ac-kpi-icon" style="background:{{ k.bg }};color:{{ k.color }}"><i class="bi {{ k.icon }}"></i></div>
+    <div><p class="ac-kpi-label">{{ k.label }}</p><p class="ac-kpi-value">{{ k.value }}</p></div></div></div></div>{% endfor %}
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-xl-8"><div class="ac-card"><div class="ac-card-head"><h6>Requests and errors</h6><span class="ac-badge info">Last 24 hours</span></div><div class="ac-chart"><canvas id="reqChart"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="ac-card"><div class="ac-card-head"><h6>Most used endpoints</h6></div><div class="ac-chart"><canvas id="epChart"></canvas></div></div></div>
+</div>
+<div class="ac-toolbar">
+  <div class="ac-search"><i class="bi bi-search"></i><input class="form-control" placeholder="Search endpoint or app" data-filter="#apiTbl tbody tr"></div>
+  <select class="form-select ac-select" data-filter="#apiTbl tbody tr"><option value="">All methods</option><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select>
+  <select class="form-select ac-select" data-filter="#apiTbl tbody tr"><option value="">All results</option><option value="200">200 OK</option><option value="401">401</option><option value="404">404</option><option value="500">500</option></select>
+</div>
+<div class="ac-card p-0"><div class="table-responsive"><table class="table ac-table table-hover mb-0" id="apiTbl">
+  <thead><tr><th class="ps-4">Time</th><th>Endpoint</th><th>Method</th><th>Status</th><th>Response</th><th>Application</th></tr></thead>
+  <tbody>{% for l in page_obj %}
+    <tr><td class="ps-4 text-muted text-nowrap">{{ l.created_at|date:"d M, H:i:s" }}</td><td><code>{{ l.endpoint }}</code></td><td><span class="ac-badge info">{{ l.method }}</span></td>
+    <td><span class="ac-badge {% if l.status_code < 400 %}ok{% elif l.status_code < 500 %}warn{% else %}err{% endif %}">{{ l.status_code }}</span></td>
+    <td>{{ l.response_time_ms }} ms</td><td>{{ l.application|default:"-" }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-5">No API requests logged yet. They appear once the logging middleware is added.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include 'partials/pagination.html' %}
+{{ chart_data|json_script:"mon-data" }}
+{% endblock %}
+{% block extra_js %}{% load static %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/monitoring.js' %}"></script>{% endblock %}

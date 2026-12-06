@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_sub %}Platform analytics across all connected apps{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<form method="get" class="ac-card mb-4 py-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">Date range</label>
+      <select name="range" class="form-select">
+        <option value="7" {% if days == 7 %}selected{% endif %}>Last 7 days</option><option value="30" {% if days == 30 %}selected{% endif %}>Last 30 days</option><option value="90" {% if days == 90 %}selected{% endif %}>Last 90 days</option>
+      </select></div>
+    <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">Application</label>
+      <select name="app" class="form-select"><option value="">All applications</option>
+        {% for a in applications %}<option value="{{ a.id }}" {% if a.id|stringformat:"s" == app_sel %}selected{% endif %}>{{ a.name }}</option>{% endfor %}
+      </select></div>
+    <div class="col-6 col-md-3"><label class="form-label small text-muted mb-1">User type</label>
+      <select name="role" class="form-select"><option value="">All users</option><option value="user" {% if role_sel == "user" %}selected{% endif %}>App users</option><option value="content_manager" {% if role_sel == "content_manager" %}selected{% endif %}>Content managers</option></select></div>
+    <div class="col-6 col-md-3"><button class="btn btn-ac w-100"><i class="bi bi-funnel"></i> Apply filters</button></div>
+  </div>
+</form>
+
+<!-- KPI cards -->
+<div class="row g-3 mb-4">
+  {% for k in kpis %}
+  <div class="col-sm-6 col-xl-3">
+    <div class="ac-card"><div class="ac-kpi">
+      <div class="ac-kpi-icon" style="background:{{ k.bg }};color:{{ k.color }}"><i class="bi {{ k.icon }}"></i></div>
+      <div><p class="ac-kpi-label">{{ k.label }}</p><p class="ac-kpi-value">{{ k.value }}</p>
+        <span class="ac-delta up">{{ k.note }}</span></div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Charts -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-8"><div class="ac-card"><div class="ac-card-head"><h6>User growth</h6><span class="ac-badge info">New users</span></div><div class="ac-chart"><canvas id="growthChart"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="ac-card"><div class="ac-card-head"><h6>Login activity</h6></div><div class="ac-chart"><canvas id="loginChart"></canvas></div></div></div>
+  <div class="col-xl-8"><div class="ac-card"><div class="ac-card-head"><h6>API usage</h6><span class="ac-badge info">Requests per day</span></div><div class="ac-chart"><canvas id="apiChart"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="ac-card"><div class="ac-card-head"><h6>Recent notifications</h6></div>
+    {% for n in recent_notifications %}
+    <div class="d-flex gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+      <div class="ac-kpi-icon" style="width:38px;height:38px;font-size:1rem;background:var(--ac-primary-soft);color:var(--ac-primary)"><i class="bi bi-bell"></i></div>
+      <div><div class="fw-semibold">{{ n.title }}</div><div class="small text-muted">{{ n.app }} &middot; {{ n.time }}</div></div>
+    </div>
+    {% empty %}<p class="text-muted mb-0">No notifications sent yet.</p>{% endfor %}
+  </div></div>
+</div>
+
+<!-- Tables -->
+<div class="row g-3">
+  <div class="col-xl-6"><div class="ac-card"><div class="ac-card-head"><h6>Recent users</h6><a href="{% url 'users' %}" class="small">View all</a></div>
+    <div class="table-responsive"><table class="table ac-table">
+      <thead><tr><th>User</th><th>Role</th><th>App</th><th>Status</th></tr></thead>
+      <tbody>{% for u in recent_users %}
+        <tr><td><div class="fw-semibold">{{ u.name }}</div><div class="small text-muted">{{ u.email }}</div></td>
+        <td class="text-capitalize">{{ u.role }}</td><td>{{ u.app }}</td>
+        <td><span class="ac-badge {% if u.status == 'Active' %}ok{% else %}warn{% endif %}">{{ u.status }}</span></td></tr>
+      {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No users yet.</td></tr>{% endfor %}</tbody>
+    </table></div></div></div>
+  <div class="col-xl-6"><div class="ac-card"><div class="ac-card-head"><h6>API activity</h6><a href="{% url 'api_monitoring' %}" class="small">View all</a></div>
+    <div class="table-responsive"><table class="table ac-table">
+      <thead><tr><th>Endpoint</th><th>Method</th><th>Status</th><th>Time</th></tr></thead>
+      <tbody>{% for l in api_logs %}
+        <tr><td><code>{{ l.endpoint }}</code></td><td>{{ l.method }}</td>
+        <td><span class="ac-badge {% if l.status < 400 %}ok{% else %}err{% endif %}">{{ l.status }}</span></td><td>{{ l.ms }} ms</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No API requests logged yet.</td></tr>{% endfor %}</tbody>
+    </table></div></div></div>
+</div>
+
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}
