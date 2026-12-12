@@ -3,11 +3,11 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 
 ADMIN = ('admin',)
-STAFF = ('admin', 'content_manager')
+STAFF = ('admin', 'content_manager', 'user')
 
 
 def role_required(*roles):
-    """Allow superusers and users whose role is in `roles`; everyone else gets a 403 page."""
+    """Allow superusers and users whose role is in 'roles'; everyone else gets a 403 page."""
     def decorator(view):
         @login_required
         @wraps(view)

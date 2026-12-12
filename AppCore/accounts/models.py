@@ -30,6 +30,7 @@ class User(AbstractUser):
         on_delete=models.SET_NULL, related_name='users')
 
     def save(self, *args, **kwargs):
+        print('USER ROLE IS >>>>>>', self.role )
         if self.is_superuser:
             self.role = self.Role.ADMIN                  # superusers are always admins
         self.is_active = self.status == self.Status.ACTIVE  # suspended users cannot log in

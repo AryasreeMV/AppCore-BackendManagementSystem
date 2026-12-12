@@ -24,6 +24,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('django.contrib.auth.urls')),
     path('console/', include('console.urls')),
+    path('api/', include('api.urls')),
     
     # path('api/auth/login/', TokenObtainPairView.as_view()),
     # path('api/auth/refresh/', TokenRefreshView.as_view()),
